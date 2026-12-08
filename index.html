@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14392b">
+<meta property="og:title" content="🎄 Secret Santa — your match is ready">
+<meta property="og:description" content="Tap to privately reveal who you're shopping for.">
+<meta property="og:type" content="website">
+<title>Secret Santa</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+  :root {
+    --pine: #14392b;
+    --pine-deep: #0c2419;
+    --cream: #fbf6ec;
+    --ink: #1f2a24;
+    --muted: #5d6b63;
+    --berry: #b3262f;
+    --berry-dark: #8e1c24;
+    --gold: #c9a24a;
+    --line: #e6dcc8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(ellipse at top, #1d4a38 0%, var(--pine) 45%, var(--pine-deep) 100%) fixed;
+    display: flex; align-items: center; justify-content: center;
+    padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+    min-height: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .snow i {
+    position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,.55); animation: fall linear infinite;
+  }
+  @keyframes fall { to { transform: translate3d(var(--drift, 20px), 105vh, 0); } }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+
+  .card {
+    position: relative; width: 100%; max-width: 420px;
+    background: var(--cream); border-radius: 22px;
+    padding: 34px 26px 28px; text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .card::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px;
+    border-radius: 22px 22px 0 0;
+    background: repeating-linear-gradient(135deg, var(--berry) 0 14px, var(--cream) 14px 28px);
+  }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin: 4px 0 6px;
+  }
+  h1 {
+    font-family: ui-serif, Georgia, "Times New Roman", serif;
+    font-weight: 700; font-size: 28px; line-height: 1.15; margin: 0 0 4px; color: var(--pine);
+  }
+  .for { font-size: 17px; color: var(--muted); margin: 0 0 26px; }
+  .for strong { color: var(--ink); }
+  .gift { font-size: 64px; line-height: 1; margin: 8px 0 18px; }
+  .hint { font-size: 14px; color: var(--muted); margin: 18px 0 0; line-height: 1.45; }
+
+  button {
+    font: inherit; cursor: pointer; border: 0; border-radius: 14px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .primary {
+    width: 100%; padding: 17px 20px; font-size: 18px; font-weight: 700;
+    color: #fff; background: var(--berry);
+    box-shadow: 0 6px 0 var(--berry-dark);
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  .primary:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--berry-dark); }
+  .secondary {
+    padding: 11px 18px; font-size: 15px; font-weight: 600;
+    background: transparent; color: var(--pine); border: 1.5px solid var(--line);
+  }
+
+  .label { font-size: 15px; color: var(--muted); margin: 0 0 6px; }
+  .match {
+    font-family: ui-serif, Georgia, "Times New Roman", serif;
+    font-size: 40px; font-weight: 700; color: var(--berry); margin: 0 0 22px;
+    line-height: 1.1; word-break: break-word;
+    animation: pop .45s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .section { text-align: left; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px; }
+  .section h2 {
+    font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 10px; font-weight: 700;
+  }
+  ul.interests { list-style: none; padding: 0; margin: 0; }
+  ul.interests li {
+    padding: 9px 12px; margin-bottom: 7px; background: #fff;
+    border: 1px solid var(--line); border-radius: 10px; font-size: 16px;
+  }
+  ul.interests li::before { content: "★"; color: var(--gold); margin-right: 9px; }
+  .details { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 16px; margin: 0; }
+  .details dt { color: var(--muted); }
+  .details dd { margin: 0; font-weight: 600; }
+  .notes { font-size: 15px; line-height: 1.45; margin: 12px 0 0; padding: 10px 12px;
+           background: #f4ecdb; border-radius: 10px; }
+  .actions { margin-top: 22px; }
+
+  .test-ribbon {
+    display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em;
+    background: var(--gold); color: #3a2c08; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .error h1 { font-size: 24px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+
+<main class="card" aria-live="polite">
+  <section id="loading">
+    <p class="eyebrow">Secret Santa</p>
+    <div class="gift">🎁</div>
+    <p class="hint">Unwrapping…</p>
+  </section>
+
+  <section id="ready" hidden>
+    <span class="test-ribbon" data-test hidden>TEST LINK</span>
+    <p class="eyebrow" id="event-name"></p>
+    <h1>Your match is ready</h1>
+    <p class="for">For: <strong id="giver-name"></strong></p>
+    <div class="gift">🎁</div>
+    <button class="primary" id="reveal-btn" type="button">Reveal My Match</button>
+    <p class="hint">Not <span id="giver-name-2"></span>? Close this page without tapping, so you don't spoil someone else's surprise.</p>
+  </section>
+
+  <section id="revealed" hidden>
+    <span class="test-ribbon" data-test hidden>TEST LINK · FAKE MATCH</span>
+    <p class="eyebrow" id="event-name-2"></p>
+    <p class="label">You are Secret Santa for</p>
+    <p class="match" id="match-name"></p>
+
+    <div class="section" id="interests-section">
+      <h2>They're into</h2>
+      <ul class="interests" id="interests"></ul>
+    </div>
+
+    <div class="section" id="details-section">
+      <h2>The details</h2>
+      <dl class="details" id="details"></dl>
+      <p class="notes" id="notes" hidden></p>
+    </div>
+
+    <div class="actions">
+      <button class="secondary" id="hide-btn" type="button">🙈 Hide Match</button>
+    </div>
+    <p class="hint">Keep it secret! Don't reply to the group with who you got.</p>
+  </section>
+
+  <section id="error" class="error" hidden>
+    <p class="eyebrow">Secret Santa</p>
+    <div class="gift">🧦</div>
+    <h1 id="error-title">This link didn't open properly</h1>
+    <p class="hint" id="error-text"></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var data = null;
+
+  function show(id) {
+    ["loading", "ready", "revealed", "error"].forEach(function (s) { $(s).hidden = s !== id; });
+  }
+
+  function fail(title, text) {
+    $("error-title").textContent = title;
+    $("error-text").textContent = text;
+    show("error");
+  }
+
+  function b64u(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function inflate(bytes) {
+    if (!("DecompressionStream" in window)) throw new Error("old-browser");
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function decode() {
+    var frag = decodeURIComponent(location.hash.replace(/^#/, "")).trim();
+    if (!frag) throw new Error("missing");
+    var parts = frag.split(".");
+    if (parts.length !== 4 || parts[0] !== "v1") throw new Error("malformed");
+    var key = await crypto.subtle.importKey("raw", b64u(parts[1]), "AES-GCM", false, ["decrypt"]);
+    var plain = new Uint8Array(await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64u(parts[2]) }, key, b64u(parts[3])));
+    var body = plain.slice(1);
+    if (plain[0] === 1) body = await inflate(body);
+    return JSON.parse(new TextDecoder().decode(body));
+  }
+
+  function prettyDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+    if (!m) return s;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  }
+
+  function renderReady() {
+    var ev = data.e || "Secret Santa";
+    $("event-name").textContent = ev;
+    $("giver-name").textContent = data.g;
+    $("giver-name-2").textContent = data.g;
+    document.title = ev + " — " + data.g;
+    document.querySelectorAll("[data-test]").forEach(function (el) { el.hidden = !data.t; });
+    show("ready");
+  }
+
+  function renderRevealed() {
+    $("event-name-2").textContent = data.e || "Secret Santa";
+    $("match-name").textContent = data.r;
+
+    var list = $("interests");
+    list.textContent = "";
+    (data.i || []).forEach(function (item) {
+      var li = document.createElement("li");
+      li.textContent = item;
+      list.appendChild(li);
+    });
+    $("interests-section").hidden = !(data.i && data.i.length);
+
+    var dl = $("details");
+    dl.textContent = "";
+    [["Budget", data.b], ["Exchange", prettyDate(data.d)]].forEach(function (row) {
+      if (!row[1]) return;
+      var dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = row[0]; dd.textContent = row[1];
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    $("notes").textContent = data.n || "";
+    $("notes").hidden = !data.n;
+    $("details-section").hidden = !(data.b || data.d || data.n);
+    show("revealed");
+  }
+
+  function hideMatch() {
+    // Remove the match from the page entirely, not just visually.
+    $("match-name").textContent = "";
+    $("interests").textContent = "";
+    $("details").textContent = "";
+    $("notes").textContent = "";
+    renderReady();
+  }
+
+  $("reveal-btn").addEventListener("click", renderRevealed);
+  $("hide-btn").addEventListener("click", hideMatch);
+
+  // Gentle snowfall
+  (function () {
+    var snow = document.querySelector(".snow");
+    for (var i = 0; i < 28; i++) {
+      var f = document.createElement("i");
+      var size = 3 + Math.random() * 5;
+      f.style.left = (Math.random() * 100) + "vw";
+      f.style.width = f.style.height = size + "px";
+      f.style.opacity = (0.3 + Math.random() * 0.6).toFixed(2);
+      f.style.animationDuration = (7 + Math.random() * 9) + "s";
+      f.style.animationDelay = (-Math.random() * 16) + "s";
+      f.style.setProperty("--drift", (Math.random() * 60 - 30) + "px");
+      snow.appendChild(f);
+    }
+  })();
+
+  (async function init() {
+    if (!window.crypto || !crypto.subtle) {
+      return fail("Please open this in Safari or Chrome",
+        "Your browser blocked the private reveal. Open the link from your text message in Safari (iPhone) or Chrome (Android).");
+    }
+    try {
+      data = await decode();
+      if (!data || !data.g || !data.r) throw new Error("malformed");
+      renderReady();
+    } catch (e) {
+      if (e && e.message === "missing") {
+        fail("No Secret Santa link here",
+          "This page only works with the personal link that was texted to you. Open it straight from your message.");
+      } else if (e && e.message === "old-browser") {
+        fail("Your browser needs an update",
+          "Update your phone's browser (Safari or Chrome) and tap the link again.");
+      } else {
+        fail("This link looks incomplete",
+          "Part of the link may have been cut off. Go back to your text message and tap the link itself — don't copy and paste it.");
+      }
+    }
+  })();
+})();
+</script>
+</body>
+</html>
